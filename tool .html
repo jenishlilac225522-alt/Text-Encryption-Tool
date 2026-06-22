@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPIDER-X Encryption Matrix</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #050505;
+      --crimson: #DC143C;
+      --red:     #FF3131;
+      --white:   #FFFFFF;
+      --glass:   rgba(255,255,255,0.08);
+      --glass2:  rgba(220,20,60,0.08);
+      --glow:    0 0 10px #DC143C, 0 0 30px #DC143C55, 0 0 60px #DC143C22;
+      --glow-sm: 0 0 6px #DC143C, 0 0 18px #DC143C88;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── Canvas background (web + particles) ── */
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Scrollable content layer ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 16px 80px;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .spider-icon {
+      font-size: 4rem;
+      filter: drop-shadow(0 0 14px #DC143C);
+      animation: pulse 3s ease-in-out infinite;
+      display: block;
+      margin-bottom: 6px;
+    }
+    @keyframes pulse {
+      0%,100% { filter: drop-shadow(0 0 14px #DC143C); }
+      50%      { filter: drop-shadow(0 0 28px #FF3131) drop-shadow(0 0 50px #DC143C88); }
+    }
+    header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.4rem, 4vw, 2.6rem);
+      font-weight: 900;
+      color: var(--white);
+      text-shadow: var(--glow);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .tagline {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--crimson);
+      letter-spacing: 2px;
+      text-shadow: 0 0 8px #DC143C;
+    }
+
+    /* ── Tab bar ── */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin: 28px 0 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tab-btn {
+      padding: 9px 18px;
+      border: 1px solid #DC143C44;
+      border-radius: 6px;
+      background: var(--glass2);
+      color: #aaa;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-transform: uppercase;
+    }
+    .tab-btn:hover {
+      border-color: var(--crimson);
+      color: var(--white);
+      box-shadow: var(--glow-sm);
+    }
+    .tab-btn.active {
+      background: rgba(220,20,60,0.2);
+      border-color: var(--red);
+      color: var(--white);
+      box-shadow: var(--glow-sm);
+    }
+
+    /* ── Glassmorphism Card ── */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(220,20,60,0.35);
+      border-radius: 18px;
+      padding: 32px 34px;
+      width: 100%;
+      max-width: 620px;
+      box-shadow: 0 0 40px rgba(220,20,60,0.12), inset 0 1px 0 rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -2px; left: -2px; right: -2px; bottom: -2px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #DC143C33, transparent 50%, #DC143C22);
+      z-index: -1;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── Section title ── */
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      color: var(--crimson);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(220,20,60,0.3);
+      text-shadow: 0 0 8px #DC143C;
+    }
+
+    /* ── Labels ── */
+    label {
+      display: block;
+      font-size: 0.72rem;
+      color: #DC143C;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    /* ── Inputs ── */
+    textarea, input[type="number"] {
+      width: 100%;
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(220,20,60,0.4);
+      border-radius: 8px;
+      color: #e0e0e0;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.9rem;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      resize: vertical;
+    }
+    textarea { min-height: 90px; }
+    textarea:focus, input[type="number"]:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 12px rgba(220,20,60,0.5);
+    }
+    input[type="number"] { max-width: 150px; }
+
+    /* ── Buttons ── */
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border: 1px solid var(--crimson);
+      border-radius: 8px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.05), transparent);
+    }
+    .btn-primary {
+      background: rgba(220,20,60,0.18);
+      color: var(--white);
+      box-shadow: 0 0 14px rgba(220,20,60,0.3);
+    }
+    .btn-primary:hover {
+      background: rgba(220,20,60,0.4);
+      box-shadow: var(--glow);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.04);
+      color: #bbb;
+      border-color: rgba(255,255,255,0.12);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .btn-danger {
+      background: rgba(220,20,60,0.1);
+      color: #f87171;
+      border-color: rgba(220,20,60,0.4);
+    }
+    .btn-danger:hover { background: rgba(220,20,60,0.25); }
+
+    /* ── Result box ── */
+    .result-box {
+      margin-top: 22px;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(220,20,60,0.3);
+      border-radius: 10px;
+      padding: 18px;
+      display: none;
+    }
+    .result-box.show { display: block; animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+    .result-row { margin-bottom: 14px; }
+    .result-row:last-child { margin-bottom: 0; }
+    .result-label {
+      font-size: 0.68rem;
+      color: #DC143C;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .result-value {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.95rem;
+      color: #f0f0f0;
+      word-break: break-all;
+      background: rgba(220,20,60,0.05);
+      padding: 8px 10px;
+      border-radius: 6px;
+      border-left: 3px solid var(--crimson);
+    }
+
+    /* ── Alert ── */
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 16px;
+      display: none;
+      font-family: 'Share Tech Mono', monospace;
+    }
+    .alert.show { display: block; animation: fadeIn 0.2s ease; }
+    .alert-error   { background: rgba(220,20,60,0.15); border:1px solid #DC143C; color:#fca5a5; }
+    .alert-success { background: rgba(0,200,100,0.1);  border:1px solid #34d399; color:#6ee7b7; }
+
+    /* ── Key hint ── */
+    .key-hint { font-size: 0.72rem; color: #666; margin-top: -14px; margin-bottom: 18px; }
+
+    /* ── Saved / Log list ── */
+    .message-list { list-style: none; margin-top: 16px; }
+    .message-list li {
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(220,20,60,0.25);
+      border-left: 3px solid var(--crimson);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      color: #ddd;
+      word-break: break-all;
+      animation: fadeIn 0.3s ease;
+    }
+    .message-list li .num { color: var(--crimson); margin-right: 8px; }
+    .empty-note { margin-top: 16px; color: #444; font-size: 0.85rem; text-align: center; }
+    .log-entry {
+      background: rgba(0,0,0,0.4);
+      border-left: 3px solid #DC143C88;
+      border-radius: 0 8px 8px 0;
+      padding: 8px 14px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: #ccc;
+      animation: fadeIn 0.3s ease;
+    }
+    .log-entry .log-time { color: #555; margin-right: 8px; }
+    .log-entry .log-action { color: var(--crimson); }
+
+    /* ── Copy row ── */
+    .copy-row { margin-top: 12px; }
+
+    /* ── Floating badges ── */
+    .floating-badge {
+      position: fixed;
+      font-size: 1.4rem;
+      opacity: 0.18;
+      pointer-events: none;
+      animation: floatBadge linear infinite;
+      z-index: 0;
+    }
+    @keyframes floatBadge {
+      0%   { transform: translateY(0) rotate(0deg);   opacity: 0.18; }
+      50%  { transform: translateY(-30px) rotate(10deg); opacity: 0.28; }
+      100% { transform: translateY(0) rotate(0deg);   opacity: 0.18; }
+    }
+
+    /* ── Footer ── */
+    footer {
+      margin-top: 40px;
+      font-size: 0.72rem;
+      color: #333;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    /* ── Binary rain overlay ── */
+    #binary-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.07;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Binary rain -->
+  <canvas id="binary-canvas"></canvas>
+  <!-- Spider web + particles -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Floating security icons -->
+  <div class="floating-badge" style="top:12%;left:5%;animation-duration:6s;">🔒</div>
+  <div class="floating-badge" style="top:25%;right:6%;animation-duration:8s;animation-delay:-2s;">🛡️</div>
+  <div class="floating-badge" style="top:60%;left:3%;animation-duration:7s;animation-delay:-1s;">🔐</div>
+  <div class="floating-badge" style="top:70%;right:4%;animation-duration:9s;animation-delay:-3s;">⚠️</div>
+  <div class="floating-badge" style="top:40%;left:8%;animation-duration:10s;animation-delay:-4s;">📡</div>
+  <div class="floating-badge" style="top:80%;left:15%;animation-duration:7.5s;animation-delay:-1.5s;">🕸️</div>
+  <div class="floating-badge" style="top:15%;right:15%;animation-duration:11s;animation-delay:-5s;">🔑</div>
+
+  <div class="page">
+
+    <!-- Header -->
+    <header>
+      <span class="spider-icon">🕷️</span>
+      <h1>SPIDER-X Encryption Matrix</h1>
+      <div class="tagline">🕸️ "Weaving Security Through Every Byte." 🔐</div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('encrypt',this)">🔒 Encrypt</button>
+      <button class="tab-btn"        onclick="switchTab('decrypt',this)">🔓 Decrypt</button>
+      <button class="tab-btn"        onclick="switchTab('saved',this)">📁 Saved</button>
+      <button class="tab-btn"        onclick="switchTab('log',this)">📋 Log</button>
+    </div>
+
+    <div class="card">
+
+      <!-- ENCRYPT -->
+      <div id="panel-encrypt" class="panel active">
+        <div class="section-title">⚡ Encrypt Message</div>
+        <div id="enc-alert" class="alert"></div>
+
+        <label for="enc-input">Plaintext Message</label>
+        <textarea id="enc-input" placeholder="Type your secret message here…"></textarea>
+
+        <label for="enc-key">Shift Key (1 – 25)</label>
+        <input type="number" id="enc-key" min="1" max="25" value="3" />
+        <div class="key-hint">⚠ Both sides need the same key to decrypt.</div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="doEncrypt()">🔒 Encrypt</button>
+          <button class="btn btn-ghost" onclick="clearPanel('enc')">✕ Clear</button>
+        </div>
+
+        <div id="enc-result" class="result-box">
+          <div class="result-row">
+            <div class="result-label">Original</div>
+            <div id="enc-original" class="result-value"></div>
+          </div>
+          <div class="result-row">
+            <div class="result-label">Encrypted Output</div>
+            <div id="enc-cipher" class="result-value"></div>
+          </div>
+          <div class="result-row">
+            <div class="result-label">Key Used</div>
+            <div id="enc-keyused" class="result-value"></div>
+          </div>
+          <div class="copy-row">
+            <button class="btn btn-ghost" onclick="copyText('enc-cipher')">📋 Copy Encrypted Text</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DECRYPT -->
+      <div id="panel-decrypt" class="panel">
+        <div class="section-title">🔓 Decrypt Message</div>
+        <div id="dec-alert" class="alert"></div>
+
+        <label for="dec-input">Ciphertext (Encrypted)</label>
+        <textarea id="dec-input" placeholder="Paste encrypted text here…"></textarea>
+
+        <label for="dec-key">Shift Key (1 – 25)</label>
+        <input type="number" id="dec-key" min="1" max="25" value="3" />
+        <div class="key-hint">⚠ Must match the key used during encryption.</div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="doDecrypt()">🔓 Decrypt</button>
+          <button class="btn btn-ghost" onclick="clearPanel('dec')">✕ Clear</button>
+        </div>
+
+        <div id="dec-result" class="result-box">
+          <div class="result-row">
+            <div class="result-label">Encrypted</div>
+            <div id="dec-cipher" class="result-value"></div>
+          </div>
+          <div class="result-row">
+            <div class="result-label">Decrypted Output</div>
+            <div id="dec-plain" class="result-value"></div>
+          </div>
+          <div class="result-row">
+            <div class="result-label">Key Used</div>
+            <div id="dec-keyused" class="result-value"></div>
+          </div>
+          <div class="copy-row">
+            <button class="btn btn-ghost" onclick="copyText('dec-plain')">📋 Copy Decrypted Text</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAVED MESSAGES -->
+      <div id="panel-saved" class="panel">
+        <div class="section-title">📁 Saved Encrypted Messages</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="renderSaved()">🔄 Refresh</button>
+          <button class="btn btn-danger" onclick="clearSaved()">🗑 Clear All</button>
+        </div>
+        <ul id="saved-list" class="message-list"></ul>
+        <p id="saved-empty" class="empty-note"></p>
+      </div>
+
+      <!-- ACTIVITY LOG -->
+      <div id="panel-log" class="panel">
+        <div class="section-title">📋 Activity Log</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" onclick="renderLog()">🔄 Refresh</button>
+          <button class="btn btn-danger" onclick="clearLog()">🗑 Clear Log</button>
+        </div>
+        <div id="log-container" style="margin-top:16px;"></div>
+        <p id="log-empty" class="empty-note"></p>
+      </div>
+
+    </div><!-- /card -->
+
+    <footer>SPIDER-X ENCRYPTION MATRIX &nbsp;·&nbsp; All data stored locally · Nothing transmitted · Offline ready</footer>
+  </div><!-- /page -->
+
+  <script>
+    // ── Storage keys ──────────────────────────
+    const STORAGE_MSG = 'spiderx_messages';
+    const STORAGE_LOG = 'spiderx_log';
+
+    // ── Caesar Cipher ─────────────────────────
+    function caesarEncrypt(text, shift) {
+      return [...text].map(ch => {
+        if (/[a-zA-Z]/.test(ch)) {
+          const base = ch >= 'a' ? 97 : 65;
+          return String.fromCharCode((ch.charCodeAt(0) - base + shift) % 26 + base);
+        }
+        return ch;
+      }).join('');
+    }
+    function caesarDecrypt(text, shift) {
+      return caesarEncrypt(text, (26 - (shift % 26)) % 26);
+    }
+
+    // ── Timestamp ─────────────────────────────
+    function now()      { const d=new Date(),p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+    function nowShort() { return now().slice(0,16); }
+
+    // ── Storage helpers ───────────────────────
+    const loadMsgs  = () => JSON.parse(localStorage.getItem(STORAGE_MSG)||'[]');
+    const saveMsgs  = a  => localStorage.setItem(STORAGE_MSG, JSON.stringify(a));
+    const loadLog   = () => JSON.parse(localStorage.getItem(STORAGE_LOG)||'[]');
+    const saveLog   = a  => localStorage.setItem(STORAGE_LOG, JSON.stringify(a));
+    function appendLog(action, detail='') {
+      const log = loadLog();
+      log.push({ts: now(), action, detail});
+      saveLog(log);
+    }
+
+    // ── Validation ────────────────────────────
+    function validateKey(keyEl, alertId) {
+      const v = parseInt(keyEl.value, 10);
+      if (isNaN(v)||v<1||v>25) {
+        showAlert(alertId,'error','⚠ Shift key must be a whole number between 1 and 25.');
+        keyEl.focus(); return null;
+      }
+      return v;
+    }
+    function showAlert(id, type, msg) {
+      const el = document.getElementById(id);
+      el.className = `alert ${type==='error'?'alert-error':'alert-success'} show`;
+      el.textContent = msg;
+      setTimeout(()=>{ el.className='alert'; el.textContent=''; }, 4000);
+    }
+
+    // ── Encrypt ───────────────────────────────
+    function doEncrypt() {
+      const inp = document.getElementById('enc-input');
+      const keyEl= document.getElementById('enc-key');
+      const text = inp.value.trim();
+      if (!text) { showAlert('enc-alert','error','⚠ Please enter a message to encrypt.'); inp.focus(); return; }
+      const shift = validateKey(keyEl,'enc-alert');
+      if (shift===null) return;
+      const cipher = caesarEncrypt(text, shift);
+      document.getElementById('enc-original').textContent = text;
+      document.getElementById('enc-cipher').textContent   = cipher;
+      document.getElementById('enc-keyused').textContent  = shift;
+      document.getElementById('enc-result').classList.add('show');
+      const msgs = loadMsgs();
+      msgs.push({ts:nowShort(), key:shift, ciphertext:cipher});
+      saveMsgs(msgs);
+      appendLog('ENCRYPT',`Key=${shift}`);
+      showAlert('enc-alert','success','✔ Message encrypted and saved to matrix.');
+    }
+
+    // ── Decrypt ───────────────────────────────
+    function doDecrypt() {
+      const inp = document.getElementById('dec-input');
+      const keyEl= document.getElementById('dec-key');
+      const text = inp.value.trim();
+      if (!text) { showAlert('dec-alert','error','⚠ Please enter ciphertext to decrypt.'); inp.focus(); return; }
+      const shift = validateKey(keyEl,'dec-alert');
+      if (shift===null) return;
+      const plain = caesarDecrypt(text, shift);
+      document.getElementById('dec-cipher').textContent  = text;
+      document.getElementById('dec-plain').textContent   = plain;
+      document.getElementById('dec-keyused').textContent = shift;
+      document.getElementById('dec-result').classList.add('show');
+      appendLog('DECRYPT',`Key=${shift}`);
+    }
+
+    // ── Clear panel ───────────────────────────
+    function clearPanel(prefix) {
+      document.getElementById(prefix+'-input').value='';
+      document.getElementById(prefix+'-result').classList.remove('show');
+    }
+
+    // ── Copy ──────────────────────────────────
+    function copyText(id) {
+      navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{
+        const btn=event.target, o=btn.textContent;
+        btn.textContent='✅ Copied!';
+        setTimeout(()=>btn.textContent=o,1800);
+      });
+    }
+
+    // ── Render saved ──────────────────────────
+    function renderSaved() {
+      const list=document.getElementById('saved-list');
+      const empty=document.getElementById('saved-empty');
+      const msgs=loadMsgs();
+      list.innerHTML='';
+      if (!msgs.length) { empty.textContent='No saved messages yet. Encrypt something first!'; return; }
+      empty.textContent='';
+      msgs.forEach((m,i)=>{
+        const li=document.createElement('li');
+        li.innerHTML=`<span class="num">${i+1}.</span>[ENCRYPTED] | ${m.ts} | Key: ${m.key} | Message: ${m.ciphertext}`;
+        list.appendChild(li);
+      });
+      appendLog('VIEW MESSAGES');
+    }
+    function clearSaved() {
+      if (!confirm('Clear all saved messages from the matrix?')) return;
+      saveMsgs([]); renderSaved(); appendLog('CLEAR MESSAGES');
+    }
+
+    // ── Render log ────────────────────────────
+    function renderLog() {
+      const c=document.getElementById('log-container');
+      const empty=document.getElementById('log-empty');
+      const log=loadLog();
+      c.innerHTML='';
+      if (!log.length) { empty.textContent='No activity recorded yet.'; return; }
+      empty.textContent='';
+      [...log].reverse().forEach(e=>{
+        const d=document.createElement('div');
+        d.className='log-entry';
+        d.innerHTML=`<span class="log-time">[${e.ts}]</span><span class="log-action">${e.action}</span>${e.detail?' | '+e.detail:''}`;
+        c.appendChild(d);
+      });
+    }
+    function clearLog() {
+      if (!confirm('Clear the activity log?')) return;
+      saveLog([]); renderLog();
+    }
+
+    // ── Tab switch ────────────────────────────
+    function switchTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.getElementById('panel-'+name).classList.add('active');
+      btn.classList.add('active');
+      if (name==='saved') renderSaved();
+      if (name==='log')   renderLog();
+    }
+  </script>
+
+  <script>
+    // ══════════════════════════════════════════
+    // BINARY RAIN (matrix-style background)
+    // ══════════════════════════════════════════
+    (function(){
+      const c = document.getElementById('binary-canvas');
+      const ctx = c.getContext('2d');
+      let cols, drops;
+
+      function resize() {
+        c.width  = window.innerWidth;
+        c.height = window.innerHeight;
+        cols  = Math.floor(c.width / 18);
+        drops = Array(cols).fill(1);
+      }
+
+      function draw() {
+        ctx.fillStyle = 'rgba(5,5,5,0.06)';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#DC143C';
+        ctx.font = '13px Share Tech Mono, monospace';
+        drops.forEach((y, i) => {
+          const ch = Math.random() > 0.5 ? '1' : '0';
+          ctx.fillText(ch, i * 18, y * 18);
+          if (y * 18 > c.height && Math.random() > 0.975) drops[i] = 0;
+          drops[i]++;
+        });
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      setInterval(draw, 60);
+    })();
+
+    // ══════════════════════════════════════════
+    // SPIDER WEB + PARTICLES
+    // ══════════════════════════════════════════
+    (function(){
+      const c   = document.getElementById('bg-canvas');
+      const ctx = c.getContext('2d');
+      let W, H, cx, cy;
+
+      // Web config
+      const RINGS   = 6;
+      const SPOKES  = 12;
+      const MAX_R   = () => Math.min(W, H) * 0.42;
+
+      // Particles along web threads
+      const PARTICLES = 55;
+      let particles = [];
+
+      function resize() {
+        W = c.width  = window.innerWidth;
+        H = c.height = window.innerHeight;
+        cx = W / 2;
+        cy = H / 2;
+        initParticles();
+      }
+
+      function initParticles() {
+        particles = [];
+        for (let i = 0; i < PARTICLES; i++) {
+          const spoke = Math.floor(Math.random() * SPOKES);
+          const ring  = Math.random();
+          particles.push({
+            spoke,
+            ring,        // 0..1 along radius
+            speed: (Math.random() * 0.004 + 0.001) * (Math.random() > 0.5 ? 1 : -1),
+            size:  Math.random() * 2.5 + 1,
+            alpha: Math.random() * 0.6 + 0.3,
+          });
+        }
+      }
+
+      function spokeAngle(i) {
+        return (i / SPOKES) * Math.PI * 2 - Math.PI / 2;
+      }
+
+      function webPoint(spokeIdx, frac) {
+        const r = frac * MAX_R();
+        const a = spokeAngle(spokeIdx);
+        return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+      }
+
+      function drawWeb() {
+        const r = MAX_R();
+
+        // Spokes
+        ctx.strokeStyle = 'rgba(220,20,60,0.22)';
+        ctx.lineWidth   = 0.8;
+        for (let s = 0; s < SPOKES; s++) {
+          const a = spokeAngle(s);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+          ctx.stroke();
+        }
+
+        // Rings
+        for (let ring = 1; ring <= RINGS; ring++) {
+          const ringR = (ring / RINGS) * r;
+          const alpha = 0.1 + (ring / RINGS) * 0.18;
+          ctx.strokeStyle = `rgba(220,20,60,${alpha})`;
+          ctx.lineWidth   = ring === RINGS ? 1 : 0.6;
+          ctx.beginPath();
+          for (let s = 0; s <= SPOKES; s++) {
+            const a = spokeAngle(s % SPOKES);
+            const px = cx + ringR * Math.cos(a);
+            const py = cy + ringR * Math.sin(a);
+            s === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+        }
+
+        // Center glow
+        const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, 40);
+        grd.addColorStop(0, 'rgba(220,20,60,0.45)');
+        grd.addColorStop(1, 'rgba(220,20,60,0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 40, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawParticles() {
+        particles.forEach(p => {
+          // Move along spoke
+          p.ring += p.speed;
+          if (p.ring > 1) { p.ring = 0; }
+          if (p.ring < 0) { p.ring = 1; }
+
+          const pt = webPoint(p.spoke, p.ring);
+          const grd = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, p.size * 2.5);
+          grd.addColorStop(0, `rgba(255,49,49,${p.alpha})`);
+          grd.addColorStop(1, 'rgba(220,20,60,0)');
+          ctx.fillStyle = grd;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, p.size * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+
+      function frame() {
+        ctx.clearRect(0, 0, W, H);
+        drawWeb();
+        drawParticles();
+        requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+      frame();
+    })();
+  </script>
+
+</body>
+</html>
